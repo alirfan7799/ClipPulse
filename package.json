@@ -1,0 +1,59 @@
+{
+  "name": "clipper",
+  "productName": "Clipper",
+  "version": "0.2.0",
+  "description": "AI-powered Windows & macOS desktop studio that turns long videos and live streams into captioned vertical clips using Gemini 4.",
+  "private": true,
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit && node src/pipeline.ts --selftest && node src/publish.ts --selftest && node src/edit.ts --selftest && node src/insights.ts --selftest",
+    "start": "node build.mjs && node -e \"const {spawn}=require('child_process'),e={...process.env};delete e.ELECTRON_RUN_AS_NODE;spawn(require('electron'),['.'],{stdio:'inherit',env:e}).on('exit',c=>process.exit(c??0))\"",
+    "dist": "node build.mjs && electron-builder --win dir",
+    "dist:mac": "node build.mjs && electron-builder --mac dir && codesign --force --deep --sign - release/mac-arm64/Clipper.app"
+  },
+  "dependencies": {
+    "@google/genai": "^3.5.0",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "electron": "^45.3.4",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  },
+  "build": {
+    "appId": "local.clipper.app",
+    "win": {
+      "target": "dir",
+      "icon": "build/icon.svg"
+    },
+    "mac": {
+      "target": "dir",
+      "category": "public.app-category.video",
+      "identity": null,
+      "icon": "build/icon.icns"
+    },
+    "asar": false,
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    }
+  },
+  "allowScripts": {
+    "electron@45.3.4": true,
+    "node-pty@1.1.0": true
+  },
+  "type": "module",
+  "author": "Clipper owner"
+}
